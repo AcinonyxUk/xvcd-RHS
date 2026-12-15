@@ -71,11 +71,11 @@ int io_init(int product, int vendor, const char* desc)
 		return 1;
 	}
 
-	res = ftdi_usb_purge_buffers(&ftdi);
+	res = ftdi_tcioflush(&ftdi);
 
 	if (res < 0)
 	{
-		fprintf(stderr, "ftdi_usb_purge_buffers %d (%s)\n", res, ftdi_get_error_string(&ftdi));
+		fprintf(stderr, "ftdi_tcioflush %d (%s)\n", res, ftdi_get_error_string(&ftdi));
 		io_close();
 		return 1;
 	}
@@ -154,10 +154,11 @@ int io_scan(const unsigned char *TMS, const unsigned char *TDI, unsigned char *T
 		r += t;
 	}
 #else
-	res = ftdi_write_data_async(&ftdi, buffer, bits * 2);
-	if (res < 0)
+    
+	struct ftdi_transfer_control *tc = ftdi_write_data_submit(&ftdi, buffer, bits * 2);
+	if (NULL == tc)
 	{
-		fprintf(stderr, "ftdi_write_data_async %d (%s)\n", res, ftdi_get_error_string(&ftdi));
+		fprintf(stderr, "ftdi_write_data_submit %d (%s)\n", 0, ftdi_get_error_string(&ftdi));
 		return -1;
 	}
 

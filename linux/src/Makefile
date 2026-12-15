@@ -1,6 +1,6 @@
 O ?= .
 OBJ ?= $(O)/obj
-CFLAGS=-Werror -Wall -Os -g -lftdi
+CFLAGS=-Werror -Wall -Os -g -lftdi1 -I/usr/include/libftdi1/ 
 
 all: $(O) $(O)/xvcd
 
